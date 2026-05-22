@@ -6,9 +6,7 @@ until amixer -c 1 info >/dev/null 2>&1; do
 done
 
 # Force ADC init
-amixer -c 1 sset ADC 10db
-sleep 0.2
-amixer -c 1 sset ADC 40db
+amixer -c 1 sset ADC 5db
 sleep 0.2
 
 # Start Python in background
