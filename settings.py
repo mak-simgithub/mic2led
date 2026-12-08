@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mic2led2 reads the 8Encoder and shares changes, mic2led1 receives them."""
-import colorsys, re, socket, struct, time
+import re, socket, struct, time
 import serial
 
 PD = ("127.0.0.1", 3000)
@@ -19,9 +19,12 @@ def receiver(uart):
 
 
 def set_led(bus, i, value):
-    # 0 % blue -> 50 % green -> 100 % red
-    rgb = colorsys.hsv_to_rgb((1 - value / 100) * 2 / 3, 1, 40)  # 40 = LED brightness
-    bus.write_i2c_block_data(ADDR, 0x70 + i * 3, [int(c) for c in rgb])
+    x = value / 100
+    if i % 2 == 0:  # sensitivity: red -> green
+        rgb = [int(40 * (1 - x)), int(40 * x), 0]
+    else:  # max brightness: dark -> bright white (squared looks more even)
+        rgb = [int(100 * x * x)] * 3
+    bus.write_i2c_block_data(ADDR, 0x70 + i * 3, rgb)
 
 
 def read_counter(bus, i):
@@ -33,9 +36,9 @@ def read_counter(bus, i):
 
 
 def send(uart, i, value):
-    ch = i % 4
+    ch = i // 2  # encoders come in pairs: sensitivity, max brightness
     n = ch % 2 + 1  # local Pd channel
-    if i < 4:
+    if i % 2 == 0:
         line = f"sens {n} {(value - 50) * 0.6:.3f};\n"  # -30 .. +30 dB
     else:
         line = f"max {n} {value / 100:.3f};\n"
@@ -48,7 +51,7 @@ def send(uart, i, value):
 def knobs(uart):
     from smbus2 import SMBus
     bus = SMBus(1)
-    values = [50] * 4 + [100] * 4  # sensitivity ch1-4, max brightness ch1-4
+    values = [50, 100] * 4  # (sensitivity, max brightness) for ch1-4
     prev = [None] * 8
     leds_stale = set(range(8))
     while True:
