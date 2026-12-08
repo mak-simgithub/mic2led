@@ -1,14 +1,16 @@
-#mic2led
+# mic2led
 reads input signal from hifiberry ADC and sends corresponding PWM signal on pins 12 and 13.
 An M5Stack 8Encoder on mic2led2 sets sensitivity and max brightness per channel.
 
-##wiring
+## wiring
 8Encoder -> mic2led2: black pin 6 (GND), red pin 2 (5V), yellow pin 3 (SDA), white pin 5 (SCL)
 
 mic2led2 pin 8 (TX) -> mic2led1 pin 10 (RX), and GND pin 14 -> pin 14
 
-##setup (both Pis)
+## setup (both Pis)
 Flash Raspberry Pi OS Lite with Imager: hostname mic2led1 / mic2led2 (the hostname decides the role), user pi, SSH on.
+Set hostname with
+Connect to wifi with sudo nmtui, then activate radio also in software
 
 `sudo nano /boot/firmware/config.txt`
 - add `dtoverlay=hifiberry-adc`
