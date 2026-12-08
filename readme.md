@@ -12,9 +12,11 @@ Flash Raspberry Pi OS Lite with Imager: hostname mic2led1 / mic2led2 (the hostna
 Set hostname with `sudo hostnamectl set-hostname new-hostname`
 Connect to wifi with `sudo nmtui`, then activate radio also in software
 
-`curl -fsSL https://tailscale.com/install.sh | sh`
-`sudo tailscale up --auth-key=KEY`
-`sudo apt install git`
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --auth-key=KEY
+sudo apt install git
+```
 
 then run setup script or manually do:
 
