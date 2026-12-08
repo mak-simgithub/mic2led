@@ -48,13 +48,13 @@ Test everything, then `sudo raspi-config` -> Performance Options -> Overlay File
 
 To change anything later, disable the overlay and reboot first.
 
-##knobs
+## knobs
 - encoders 1-4: sensitivity channel 1-4 (blue LED), -30 to +30 dB, middle = 0 dB
 - encoders 5-8: max brightness channel 1-4 (orange LED)
 
 Nothing is saved: after power-up all channels are at 0 dB and 100% max. Changes are sent only when a knob turns, so if one Pi restarts on its own, turn the knob to update it.
 
-##calibration
+## calibration
 No auto-ranging: at 0 dB a level of 40 is dark and 70 is full (Pd dB, 100 = full scale). To see the levels:
 
 ```
@@ -65,14 +65,14 @@ pd -nogui -nodac -stderr -send "debug 1" basic.pd
 
 Note the level when quiet and when loud, then adjust `40` (dark level) and `30` (dark to full) in both expr objects in basic.pd. Restart with `sudo systemctl start mic2led`.
 
-##debug
+## debug
 `journalctl -u mic2led -u mic2led-settings -f`
 
 `i2cdetect -y 1` on mic2led2 should show 41
 
-##config Töbe master from left to right
+## config from left to right
 
-- 1: mic2led1 -> ADC Left -> 1, 12dB -> direct mic
-- 2: mic2led1 -> ADC Right -> 2, broken
-- 3: mic2led2 -> ADC Left -> 1, 0dB -> Aux?
-- 4: mic2led2 -> ADC Right -> 2 , 0dB -> Aux?
+- 1: mic2led1 -> ADC Left -> 1
+- 2: mic2led1 -> ADC Right -> 2
+- 3: mic2led2 -> ADC Left -> 1
+- 4: mic2led2 -> ADC Right -> 2
