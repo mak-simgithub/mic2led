@@ -1,0 +1,15 @@
+[Unit]
+Description=mic2led knobs and settings link
+After=sound.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/repos/mic2led
+ExecStart=/usr/bin/python3 /home/pi/repos/mic2led/settings.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

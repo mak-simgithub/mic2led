@@ -1,16 +1,20 @@
 #!/bin/bash
 
-# Wait for ALSA
-until amixer -c 1 info >/dev/null 2>&1; do
+# Wait for the HiFiBerry and find its card number
+CARD=""
+until [ -n "$CARD" ]; do
     sleep 0.2
+    CARD=$(arecord -l 2>/dev/null | awk '/hifiberry/ {sub(":","",$2); print $2; exit}')
 done
 
 # Force ADC init
-amixer -c 1 sset ADC 5db
+amixer -c "$CARD" sset ADC 5db
 sleep 0.2
 
-# Start Python in background
-/usr/bin/python3 /home/pi/repos/mic2led/udp2gpio.py &
+cd /home/pi/repos/mic2led
+/usr/bin/python3 udp2gpio.py &
+/usr/bin/pd -nogui -nodac basic.pd &
 
-# Start Pd in foreground (main process)
-exec /usr/bin/pd -nogui /home/pi/repos/mic2led/basic.pd
+# If either one dies, exit so systemd restarts both
+wait -n
+exit 1

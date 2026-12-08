@@ -1,6 +1,7 @@
 [Unit]
-Description=mic2led system
-After=network.target sound.target
+Description=mic2led audio to PWM
+After=sound.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -8,6 +9,7 @@ User=pi
 WorkingDirectory=/home/pi/repos/mic2led
 ExecStart=/home/pi/repos/mic2led/start_audio.sh
 Restart=always
+RestartSec=2
 
 [Install]
 WantedBy=multi-user.target

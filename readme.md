@@ -1,63 +1,72 @@
 #mic2led
-reads input signal from hifiberry ADC and sends corresponding PWM signal on pins 12 and 13
+reads input signal from hifiberry ADC and sends corresponding PWM signal on pins 12 and 13.
+An M5Stack 8Encoder on mic2led2 sets sensitivity and max brightness per channel.
 
-##setup
-on raspi: (mic2led1 and mic2led2, user pi, pw standard luca pi pw)
+##wiring
+8Encoder -> mic2led2: black pin 6 (GND), red pin 2 (5V), yellow pin 3 (SDA), white pin 5 (SCL)
 
-`sudo raspi-config`
+mic2led2 pin 8 (TX) -> mic2led1 pin 10 (RX), and GND pin 14 -> pin 14
 
-enable vnc
+##setup (both Pis)
+Flash Raspberry Pi OS Lite with Imager: hostname mic2led1 / mic2led2 (the hostname decides the role), user pi, SSH on.
 
 `sudo nano /boot/firmware/config.txt`
+- add `dtoverlay=hifiberry-adc`
+- set `dtparam=audio=off`
+- change `dtoverlay=vc4-kms-v3d` to `dtoverlay=vc4-kms-v3d,noaudio`
 
-add `dtoverlay=hifiberry-adc`
+```
+sudo raspi-config nonint do_i2c 0
+sudo raspi-config nonint do_serial_cons 1
+sudo raspi-config nonint do_serial_hw 0
+sudo reboot
+```
 
-`sudo reboot`
+check the card with `arecord -l`, then (X = card number)
 
-mit `arecord -l` checken ob ADC erkannt und welchen index die soundcard hat. `amixer scontrols -c 1` zeigt verfügbare commands an
+```
+amixer sset "ADC Left Input" "{VIN1P, VIN1M}[DIFF]" -c X
+amixer sset "ADC Right Input" "{VIN2P, VIN2M}[DIFF]" -c X
+sudo alsactl store
 
-`amixer sset "ADC Left Input" "{VIN1P, VIN1M}[DIFF]" -c 1`
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --auth-key=KEY
 
-`amixer sset "ADC Right Input" "{VIN2P, VIN2M}[DIFF]" -c 1`
+sudo apt install git puredata python3-rpi.gpio python3-serial python3-smbus2 i2c-tools
+mkdir repos && cd repos
+git clone https://github.com/mak-simgithub/mic2led.git
+cd mic2led
+chmod +x start_audio.sh
+sudo cp mic2led.service mic2led-settings.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mic2led mic2led-settings
+```
 
-`amixer sset ADC 40db -c 1`
+Test everything, then `sudo raspi-config` -> Performance Options -> Overlay File System -> enable, write-protect boot partition: yes.
 
-`sudo alsactl store`
+To change anything later, disable the overlay and reboot first.
 
-`curl -fsSL https://tailscale.com/install.sh | sh`
+##knobs
+- encoders 1-4: sensitivity channel 1-4 (blue LED), -30 to +30 dB, middle = 0 dB
+- encoders 5-8: max brightness channel 1-4 (orange LED)
 
-`sudo tailscale up --auth-key=KEY`
+Nothing is saved: after power-up all channels are at 0 dB and 100% max. Changes are sent only when a knob turns, so if one Pi restarts on its own, turn the knob to update it.
 
-`sudo apt install puredata`
+##calibration
+No auto-ranging: at 0 dB a level of 40 is dark and 70 is full (Pd dB, 100 = full scale). To see the levels:
 
-`mkdir repos`
+```
+sudo systemctl stop mic2led
+cd ~/repos/mic2led
+pd -nogui -nodac -stderr -send "debug 1" basic.pd
+```
 
-`cd repos`
-
-`git clone https://github.com/mak-simgithub/mic2led.git`
-
-`cd mic2led/`
-
-`sudo apt install python3-rpi.gpio`
-
-`sudo cp mic2led.service /etc/systemd/system/mic2led.service`
-
-`sudo chmod +x /home/pi/repos/mic2led/start_audio.sh`
-
-`sudo systemctl daemon-reload`
-
-`sudo systemctl enable mic2led.service`
-
-`sudo systemctl start mic2led.service`
-
-`sudo raspi-config`
-
-Performance Options → Overlay File System → Enable
+Note the level when quiet and when loud, then adjust `40` (dark level) and `30` (dark to full) in both expr objects in basic.pd. Restart with `sudo systemctl start mic2led`.
 
 ##debug
-`alsamixer` to see settings
+`journalctl -u mic2led -u mic2led-settings -f`
 
-`sudo systemctl start mic2led.service` to see output of service
+`i2cdetect -y 1` on mic2led2 should show 41
 
 ##config Töbe master from left to right
 
@@ -65,6 +74,3 @@ Performance Options → Overlay File System → Enable
 - 2: mic2led1 -> ADC Right -> 2, broken
 - 3: mic2led2 -> ADC Left -> 1, 0dB -> Aux?
 - 4: mic2led2 -> ADC Right -> 2 , 0dB -> Aux?
-
-
-

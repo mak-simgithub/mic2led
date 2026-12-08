@@ -9,10 +9,11 @@
 #define ZC_PIN 2  // zero-cross pin (must be wired)
 const int NUM_CHANNELS = 4;
 
-int dimPins[NUM_CHANNELS] = {3, 4, 5, 6};
-int analogPins[NUM_CHANNELS] = {A0, A1, A2, A3};
+int dimPins[NUM_CHANNELS] = { 3, 4, 5, 6 };
+int analogPins[NUM_CHANNELS] = { A0, A1, A2, A3 };
 
-bool debugMode = false;   // <<< SET TO true FOR SINE WAVE TEST
+bool debugMode = false;                      // <<< SET TO true FOR SINE WAVE TEST
+const unsigned long DEBUG_PERIOD_MS = 2000;  // 2000 ms = 0.5 Hz
 
 dimmerLamp dimmers[NUM_CHANNELS] = {
   dimmerLamp(3),
@@ -24,6 +25,35 @@ dimmerLamp dimmers[NUM_CHANNELS] = {
 
 int mapDimmerValue(int v) {
   return map(v, min_adc, max_adc, min_dimm, max_dimm);
+}
+
+// Sine wave between min_dimm and max_dimm
+int sineDimmerValue() {
+  float phase = (millis() % DEBUG_PERIOD_MS) / (float)DEBUG_PERIOD_MS;
+  float mid = (max_dimm + min_dimm) / 2.0;
+  float amp = (max_dimm - min_dimm) / 2.0;
+  return round(mid + amp * sin(2.0 * PI * phase));
+}
+
+void runDebug() {
+  int value = sineDimmerValue();
+  for (int i = 0; i < NUM_CHANNELS; i++) {
+    dimmers[i].setPower(value);
+  }
+  Serial.println(value);  // viewable in the Serial Plotter
+  delay(20);
+}
+
+void runNormal() {
+  for (int i = 0; i < NUM_CHANNELS; i++) {
+    int raw = analogRead(analogPins[i]);
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.print(raw);
+    Serial.print(" ");
+    dimmers[i].setPower(mapDimmerValue(raw));
+  }
+  Serial.println();
 }
 
 void setup() {
@@ -38,14 +68,9 @@ void setup() {
 }
 
 void loop() {
-
-  for (int i = 0; i < NUM_CHANNELS; i++) {
-    int raw = analogRead(analogPins[i]);
-    Serial.print(i);
-    Serial.print(": ");
-    Serial.print(raw);
-    Serial.print(" ");
-    dimmers[i].setPower(mapDimmerValue(raw));
+  if (debugMode) {
+    runDebug();
+  } else {
+    runNormal();
   }
-  Serial.println();
 }
