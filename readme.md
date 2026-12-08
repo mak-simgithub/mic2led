@@ -9,8 +9,14 @@ mic2led2 pin 8 (TX) -> mic2led1 pin 10 (RX), and GND pin 14 -> pin 14
 
 ## setup (both Pis)
 Flash Raspberry Pi OS Lite with Imager: hostname mic2led1 / mic2led2 (the hostname decides the role), user pi, SSH on.
-Set hostname with
-Connect to wifi with sudo nmtui, then activate radio also in software
+Set hostname with `sudo hostnamectl set-hostname new-hostname`
+Connect to wifi with `sudo nmtui`, then activate radio also in software
+
+`curl -fsSL https://tailscale.com/install.sh | sh`
+`sudo tailscale up --auth-key=KEY`
+`sudo apt install git`
+
+then run setup script or manually do:
 
 `sudo nano /boot/firmware/config.txt`
 - add `dtoverlay=hifiberry-adc`
@@ -31,10 +37,7 @@ amixer sset "ADC Left Input" "{VIN1P, VIN1M}[DIFF]" -c X
 amixer sset "ADC Right Input" "{VIN2P, VIN2M}[DIFF]" -c X
 sudo alsactl store
 
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up --auth-key=KEY
-
-sudo apt install git puredata python3-rpi.gpio python3-serial python3-smbus2 i2c-tools
+sudo apt install puredata python3-rpi.gpio python3-serial python3-smbus2 i2c-tools
 mkdir repos && cd repos
 git clone https://github.com/mak-simgithub/mic2led.git
 cd mic2led
