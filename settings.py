@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mic2led2 reads the 8Encoder and shares changes, mic2led1 receives them."""
-import re, socket, struct, time
+import colorsys, re, socket, struct, time
 import serial
 
 PD = ("127.0.0.1", 3000)
@@ -19,9 +19,9 @@ def receiver(uart):
 
 
 def set_led(bus, i, value):
-    level = 2 + value * 40 // 100
-    rgb = [0, 0, level] if i < 4 else [level, level // 3, 0]
-    bus.write_i2c_block_data(ADDR, 0x70 + i * 3, rgb)
+    # 0 % blue -> 50 % green -> 100 % red
+    rgb = colorsys.hsv_to_rgb((1 - value / 100) * 2 / 3, 1, 40)  # 40 = LED brightness
+    bus.write_i2c_block_data(ADDR, 0x70 + i * 3, [int(c) for c in rgb])
 
 
 def read_counter(bus, i):
@@ -73,4 +73,6 @@ def knobs(uart):
 
 
 with serial.Serial("/dev/serial0", 115200) as port:
-    (knobs if socket.gethostname() == "mic2led2" else receiver)(port)
+    with open("/etc/mic2led-role") as f:  # written by setup.sh
+        role = f.read().strip()
+    (knobs if role == "2" else receiver)(port)

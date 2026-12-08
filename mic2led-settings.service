@@ -1,6 +1,6 @@
 [Unit]
 Description=mic2led knobs and settings link
-After=sound.target
+After=sound.target alsa-restore.service
 StartLimitIntervalSec=0
 
 [Service]

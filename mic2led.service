@@ -1,6 +1,6 @@
 [Unit]
 Description=mic2led audio to PWM
-After=sound.target
+After=sound.target alsa-restore.service
 StartLimitIntervalSec=0
 
 [Service]
