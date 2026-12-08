@@ -49,9 +49,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now mic2led mic2led-settings
 ```
 
-Test everything, then `sudo raspi-config` -> Performance Options -> Overlay File System -> enable, write-protect boot partition: yes.
+Test everything, then `sudo raspi-config nonint do_overlayfs 1`
 
 To change anything later, disable the overlay and reboot first.
+
+sudo raspi-config nonint do_overlayfs 1
+sudo reboot
 
 ## knobs
 - encoders 1-4: sensitivity channel 1-4 (blue LED), -30 to +30 dB, middle = 0 dB
