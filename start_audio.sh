@@ -2,6 +2,10 @@
 ADC_GAIN=5db
 cd "$(dirname "$0")"
 
+# Ctrl+C / stop: also stop udp2gpio and Pd (background jobs ignore Ctrl+C)
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+trap 'exit 130' INT TERM
+
 # Wait for the HiFiBerry and find its card number
 CARD=""
 until [ -n "$CARD" ]; do
@@ -17,7 +21,10 @@ sleep 0.2
 /usr/bin/python3 udp2gpio.py &
 
 # Pd lists two devices per card: (hardware), then (plug-in)
-/usr/bin/pd -nogui -noprefs -alsa -nodac -audioindev $((2 * CARD + 2)) \
+# override for testing: PD_IN=1 ./start_audio.sh ...
+PD_IN=${PD_IN:-$((2 * CARD + 2))}
+echo "HiFiBerry is card $CARD, Pd input device $PD_IN"
+/usr/bin/pd -nogui -noprefs -alsa -nodac -audioindev "$PD_IN" \
     -inchannels 2 -r 48000 -audiobuf 25 "$@" basic.pd &
 
 # If either one dies, exit so systemd restarts both
