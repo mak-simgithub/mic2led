@@ -8,6 +8,7 @@ UDP_PORT = 5000
 PIN_A = 12   # channel 1
 PIN_B = 13   # channel 2
 
+GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BCM)
 GPIO.setup(PIN_A, GPIO.OUT)
 GPIO.setup(PIN_B, GPIO.OUT)
