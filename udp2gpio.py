@@ -1,4 +1,5 @@
 import socket
+import time
 import RPi.GPIO as GPIO
 
 UDP_IP = "127.0.0.1"
@@ -33,6 +34,8 @@ def set_pwm(channel, value):
     elif channel == 2:
         pwm_b.ChangeDutyCycle(duty)
 
+last_beat = 0
+
 while True:
     data, addr = sock.recvfrom(1024)
     try:
@@ -46,6 +49,11 @@ while True:
         value = int(parts[1])
 
         set_pwm(channel, value)
+
+        # tell settings.py that audio -> PWM is running
+        if time.monotonic() - last_beat > 0.5:
+            last_beat = time.monotonic()
+            sock.sendto(b"alive", ("127.0.0.1", 5001))
 
     except Exception as e:
         print("Error:", e)
